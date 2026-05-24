@@ -1,0 +1,114 @@
+api_keys: {}
+
+ablation:
+  data_team: true
+  risk_analysis_team: true
+  reward_team: true
+  risk_reward_debate: true
+  manager: true
+  reflector: true
+  memory_module: true
+  fairness_mask: true
+
+settings:
+  confidence_threshold: 0.5
+  max_debate_rounds: 1
+  logging:
+    truncate_dialogue: true
+  empirical_prior:
+    enabled: false
+    k_neighbors: 5
+  empirical_veto:
+    enabled: false
+    validation_fraction: 0.3
+  traditional_ml_tools:
+    enabled: false
+
+agent_params:
+  model: gpt-5.4
+  enable_thinking: false
+  debate_temperature: 0.3
+  reflection_temperature: 0.1
+
+model_provider: openai_compatible
+model_reasoning_effort: low
+disable_response_storage: true
+model_providers:
+  openai_compatible:
+    name: openai_compatible
+    base_url:
+    wire_api: chat_completions
+    requires_openai_auth: true
+
+datasets:
+  dataset_A:
+    path: data/raw/dataset_A.csv
+    dictionary_path: data/raw/dataset_A_dict.txt
+    target_column: loan_status
+    temporal_column: issue_d
+    temporal_format: "%b-%y"
+    bad_values:
+      - Charged Off
+    good_values:
+      - Fully Paid
+    fairness:
+      mask_sensitive_attributes: true
+      sensitive_columns:
+        - zip_code
+        - addr_state
+      test_fairness_column: addr_state
+      privileged_value:
+        - CA
+        - NY
+        - WA
+        - MA
+
+  dataset_B:
+    path: data/raw/dataset_B.csv
+    dictionary_path: data/raw/dataset_B_dict.txt
+    target_column: Loan_Status
+    bad_values:
+      - 0
+    good_values:
+      - 1
+    fairness:
+      mask_sensitive_attributes: true
+      sensitive_columns:
+        - Gender
+        - Married
+      test_fairness_column: Gender
+      privileged_value: Male
+
+  dataset_C:
+    path: data/raw/dataset_C.csv
+    dictionary_path: data/raw/dataset_C_dict.txt
+    target_column: credit_risk
+    bad_values:
+      - 2
+    good_values:
+      - 1
+    fairness:
+      mask_sensitive_attributes: true
+      sensitive_columns:
+        - personal_status_sex
+        - age
+      test_fairness_column: age
+      privileged_threshold: 25
+
+evaluation:
+  target_dataset: dataset_B
+  split_mode: stratified_random
+  split_seed: 0
+  test_size: 0.4
+  cost_matrix:
+    correct_approve_utility: 1.0
+    correct_reject_utility: 0.0
+    reject_good_cost: 1.0
+    approve_bad_cost: 5.0
+
+runtime:
+  batch_size: 5
+  llm_baseline_batch_size: 1
+  cram_case_max_attempts: 12
+  cram_case_retry_base_seconds: 5
+  cram_case_retry_max_seconds: 60
